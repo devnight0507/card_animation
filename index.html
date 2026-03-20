@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Card Prototype - Shuffle, Flip, Drag</title>
+  <title>Card Prototype v3 - Casino Feel</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -13,157 +13,139 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: #0b1118;
+      background: #0d1117;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       overflow: hidden;
       user-select: none;
     }
 
-    /* ── Controls ── */
     .controls {
       display: flex;
       gap: 10px;
-      margin-bottom: 36px;
+      margin-bottom: 32px;
       z-index: 100;
     }
 
     .btn {
       padding: 9px 22px;
-      border: 1px solid rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.1);
       background: rgba(255,255,255,0.04);
-      color: #c8c8c8;
+      color: #aaa;
       font-size: 13px;
       font-weight: 500;
       border-radius: 6px;
       cursor: pointer;
-      transition: background 0.2s, border-color 0.2s;
-      letter-spacing: 0.4px;
+      transition: background 0.15s;
+      letter-spacing: 0.3px;
     }
-    .btn:hover {
-      background: rgba(255,255,255,0.1);
-      border-color: rgba(255,255,255,0.25);
-    }
+    .btn:hover { background: rgba(255,255,255,0.08); color: #ccc; }
     .btn:active { transform: scale(0.97); }
 
-    /* ── Table ── */
     .table {
       position: relative;
-      width: 800px;
-      height: 340px;
+      width: 860px;
+      height: 380px;
     }
 
-    /* ── Card Wrapper (position + drag target) ── */
-    .card-wrapper {
+    /* ── Card Wrapper ── */
+    .card-w {
       position: absolute;
-      width: 120px;
-      height: 174px;
-      cursor: grab;
+      width: 110px;
+      height: 160px;
       left: 50%;
       top: 50%;
-      transform: translate(-50%, -50%);
+      cursor: grab;
       will-change: transform;
     }
-    .card-wrapper:active { cursor: grabbing; }
+    .card-w:active { cursor: grabbing; }
 
-    /* ── Card (3D flip container) ── */
+    /* ── Card 3D container ── */
     .card {
       position: relative;
       width: 100%;
       height: 100%;
       transform-style: preserve-3d;
-      border-radius: 10px;
+      border-radius: 8px;
       will-change: transform;
     }
 
-    /* ── Card Faces ── */
     .card-face {
       position: absolute;
-      width: 100%;
-      height: 100%;
+      inset: 0;
       backface-visibility: hidden;
-      border-radius: 10px;
+      border-radius: 8px;
       overflow: hidden;
     }
 
-    /* Back of card (face-down, visible by default) */
+    /* Back (face-down, default visible) */
     .card-back {
-      background: #b22234;
-      border: 2px solid #8a1a28;
-      box-shadow:
-        0 2px 8px rgba(0,0,0,0.5),
-        inset 0 0 0 6px rgba(255,255,255,0.08),
-        inset 0 0 0 8px rgba(0,0,0,0.15);
+      background: #c0392b;
+      border: 1.5px solid #962d23;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.6);
     }
     .card-back-inner {
-      width: 100%;
-      height: 100%;
+      margin: 5px;
+      width: calc(100% - 10px);
+      height: calc(100% - 10px);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      border-radius: 4px;
       background:
-        repeating-linear-gradient(
-          45deg,
-          transparent,
-          transparent 4px,
-          rgba(255,255,255,0.04) 4px,
-          rgba(255,255,255,0.04) 8px
-        );
+        repeating-conic-gradient(
+          rgba(255,255,255,0.03) 0% 25%, transparent 0% 50%
+        ) 0 0 / 8px 8px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .card-back-diamond {
-      width: 36px;
-      height: 36px;
-      border: 2px solid rgba(255,255,255,0.2);
-      transform: rotate(45deg);
+    .card-back-emblem {
+      width: 28px; height: 28px;
+      border: 1.5px solid rgba(255,255,255,0.18);
+      border-radius: 50%;
     }
 
-    /* Front of card (face-up, hidden until flipped) */
+    /* Front (face-up) */
     .card-front {
-      background: #f5f0e8;
-      border: 1px solid #d4cfc4;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      background: #f7f3ec;
+      border: 1px solid #d5d0c6;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.6);
       transform: rotateY(180deg);
       display: flex;
       flex-direction: column;
-      padding: 8px;
-      color: #1a1a1a;
+      padding: 6px 7px;
     }
     .card-front[data-color="red"] { color: #c0392b; }
+    .card-front[data-color="black"] { color: #1a1a1a; }
 
-    .card-corner {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      line-height: 1;
-    }
-    .card-corner-top { align-self: flex-start; }
-    .card-corner-bottom {
-      align-self: flex-end;
-      transform: rotate(180deg);
-      margin-top: auto;
-    }
-    .card-corner .val {
-      font-size: 16px;
-      font-weight: 700;
-    }
-    .card-corner .suit-small {
-      font-size: 13px;
-      margin-top: -1px;
-    }
+    .corner { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+    .corner-tl { align-self: flex-start; }
+    .corner-br { align-self: flex-end; transform: rotate(180deg); margin-top: auto; }
+    .corner .v { font-size: 15px; font-weight: 700; }
+    .corner .s { font-size: 11px; margin-top: -1px; }
     .card-center {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 42px;
-      line-height: 1;
-      margin: -8px 0;
+      font-size: 36px;
     }
 
-    /* ── Info ── */
+    /* ── Contact shadow ── */
+    .card-shadow {
+      position: absolute;
+      width: 90%;
+      height: 14px;
+      bottom: -7px;
+      left: 5%;
+      background: radial-gradient(ellipse, rgba(0,0,0,0.35) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
     .info {
-      margin-top: 32px;
-      color: rgba(255,255,255,0.25);
-      font-size: 12px;
+      margin-top: 28px;
+      color: rgba(255,255,255,0.2);
+      font-size: 11px;
       letter-spacing: 0.5px;
     }
   </style>
@@ -182,501 +164,587 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script>
+
   /* ================================================================
      ARCHITECTURE
-     ─────────────────────────────────────────────────────────────────
-     CardState    → data model, positions, flags (zero DOM)
-     CardRenderer → creates DOM, reads state to render
-     Animations   → all GSAP timelines and tweens
-     Interactions → hover, click-flip, drag & drop + inertia
-     Actions      → public API (shuffle, deal, collect, reset)
+     ──────────────────────────────────
+     State        data only, no DOM
+     Ren          DOM creation
+     Phys         weight, squash, shadow helpers
+     Anim         all GSAP timelines
+     Interact     pointer events, drag, velocity
+     Actions      public API
      ================================================================ */
 
-
-  /* ── Utility ── */
-  const Util = {
-    rand: (min, max) => min + Math.random() * (max - min),
-    randInt: (min, max) => Math.floor(Util.rand(min, max + 1)),
-    pick: arr => arr[Util.randInt(0, arr.length - 1)],
+  const R = {
+    f: (lo, hi) => lo + Math.random() * (hi - lo),
+    i: (lo, hi) => Math.floor(R.f(lo, hi + 1)),
     clamp: (v, lo, hi) => Math.max(lo, Math.min(hi, v)),
+    sign: () => Math.random() < 0.5 ? -1 : 1,
+    shuffleArr: a => { for (let i = a.length - 1; i > 0; i--) { const j = R.i(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; },
   };
 
 
-  /* ── CardState ── */
-  const CardState = (() => {
+  /* ── State ── */
+  const State = (() => {
     const CARDS = [
-      { suit: '\u2660', value: 'A',  color: 'black' },
-      { suit: '\u2665', value: 'K',  color: 'red'   },
-      { suit: '\u2666', value: 'Q',  color: 'red'   },
-      { suit: '\u2663', value: 'J',  color: 'black' },
-      { suit: '\u2660', value: '10', color: 'black' },
+      { suit: '\u2660', val: 'A',  color: 'black' },
+      { suit: '\u2665', val: 'K',  color: 'red'   },
+      { suit: '\u2666', val: 'Q',  color: 'red'   },
+      { suit: '\u2663', val: 'J',  color: 'black' },
+      { suit: '\u2660', val: '10', color: 'black' },
     ];
 
-    const state = {
+    const s = {
       cards: CARDS,
       dealt: false,
-      animating: false,
-      flipped: [false, false, false, false, false],
-      dealPositions: [-300, -150, 0, 150, 300],
+      locked: false,
+      flipped: new Array(5).fill(false),
+      slots: [-290, -145, 0, 145, 290],
+      rest: CARDS.map(() => ({ x: 0, y: 0, r: 0 })),
     };
 
     return {
-      get: () => state,
-      isLocked: () => state.animating,
-      lock: () => { state.animating = true; },
-      unlock: () => { state.animating = false; },
+      d: s,
+      lock: () => { s.locked = true; },
+      unlock: () => { s.locked = false; },
+      isLocked: () => s.locked,
+      newRest: () => {
+        s.rest = s.cards.map((_, i) => ({
+          x: R.f(-3, 3) + i * 0.8,
+          y: R.f(-2, 2) - i * 1.5,
+          r: R.f(-1.5, 1.5),
+        }));
+      },
     };
   })();
 
 
-  /* ── CardRenderer ── */
-  const CardRenderer = (() => {
-    const wrappers = [];
-    const cards = [];
+  /* ── Renderer ── */
+  const Ren = (() => {
+    const ws = [], cs = [], shs = [];
 
     function create(container) {
-      const data = CardState.get().cards;
-
-      data.forEach((c, i) => {
+      State.d.cards.forEach((c, i) => {
         const w = document.createElement('div');
-        w.className = 'card-wrapper';
+        w.className = 'card-w';
         w.style.zIndex = i + 1;
-        w.dataset.index = i;
+        w.dataset.i = i;
 
         w.innerHTML = `
           <div class="card">
             <div class="card-face card-back">
-              <div class="card-back-inner"><div class="card-back-diamond"></div></div>
+              <div class="card-back-inner"><div class="card-back-emblem"></div></div>
             </div>
             <div class="card-face card-front" data-color="${c.color}">
-              <div class="card-corner card-corner-top">
-                <span class="val">${c.value}</span>
-                <span class="suit-small">${c.suit}</span>
+              <div class="corner corner-tl">
+                <span class="v">${c.val}</span><span class="s">${c.suit}</span>
               </div>
               <div class="card-center">${c.suit}</div>
-              <div class="card-corner card-corner-bottom">
-                <span class="val">${c.value}</span>
-                <span class="suit-small">${c.suit}</span>
+              <div class="corner corner-br">
+                <span class="v">${c.val}</span><span class="s">${c.suit}</span>
               </div>
             </div>
           </div>
+          <div class="card-shadow"></div>
         `;
 
+        // Stack with visible offset so you can see multiple cards
+        gsap.set(w, { xPercent: -50, yPercent: -50, x: i * 0.8, y: -i * 1.5 });
         container.appendChild(w);
-        wrappers.push(w);
-        cards.push(w.querySelector('.card'));
+        ws.push(w);
+        cs.push(w.querySelector('.card'));
+        shs.push(w.querySelector('.card-shadow'));
       });
     }
 
     return {
       create,
-      wrappers: () => wrappers,
-      cards: () => cards,
-      wrapper: i => wrappers[i],
-      card: i => cards[i],
+      w: i => ws[i], ws: () => ws,
+      c: i => cs[i], cs: () => cs,
+      sh: i => shs[i], shs: () => shs,
     };
   })();
 
 
+  /* ── Physics ── */
+  const Phys = {
+    // Landing squash: compress Y, expand X, then settle
+    squash: (el, intensity, dur) => {
+      intensity = intensity || 1;
+      dur = dur || 0.12;
+      const sq = 0.04 * intensity;
+      const tl = gsap.timeline();
+      tl.to(el, {
+        scaleY: 1 - sq, scaleX: 1 + sq * 0.6,
+        duration: dur * 0.4, ease: 'power2.in',
+      })
+      .to(el, {
+        scaleY: 1 + sq * 0.3, scaleX: 1 - sq * 0.15,
+        duration: dur * 0.3, ease: 'power2.out',
+      })
+      .to(el, {
+        scaleY: 1, scaleX: 1,
+        duration: dur * 0.3, ease: 'power1.out',
+      });
+      return tl;
+    },
+
+    // Shadow reacts to lift height
+    shadow: (shEl, lift, dur) => {
+      dur = dur || 0.15;
+      const op = R.clamp(1 - lift / 80, 0.15, 0.7);
+      const sx = R.clamp(1 + lift / 200, 0.8, 1.4);
+      return gsap.to(shEl, {
+        opacity: op, scaleX: sx, scaleY: R.clamp(1 - lift / 300, 0.5, 1),
+        duration: dur, ease: 'power1.out',
+      });
+    },
+  };
+
+
   /* ── Animations ── */
-  const Animations = (() => {
+  const Anim = (() => {
+    const N = 5;
 
-    /* Shuffle: 3 rounds, each with random variation */
-    function shuffle(wrappers, onComplete) {
-      const tl = gsap.timeline({ onComplete });
-      const count = wrappers.length;
+    /* ════ SHUFFLE ════ */
+    function shuffle(onDone) {
+      const ws = Ren.ws();
+      const shs = Ren.shs();
+      const tl = gsap.timeline({ onComplete: onDone });
 
-      // Randomize shuffle style per round
-      const styles = ['riffle', 'overhand', 'cut'];
+      State.newRest();
+      const rest = State.d.rest;
 
-      for (let r = 0; r < 3; r++) {
-        const style = styles[r % styles.length];
-        const label = `r${r}`;
+      for (let round = 0; round < 3; round++) {
+        const p = `r${round}_`;
 
-        if (style === 'riffle') {
-          // Split left/right, merge with interleave
-          const splitDist = Util.rand(70, 110);
-          wrappers.forEach((w, i) => {
-            const side = i % 2 === 0 ? -1 : 1;
+        if (round === 0) {
+          /* ── RIFFLE ── */
+          const dist = R.f(120, 160);
+
+          // Split: each card lifts and moves independently
+          ws.forEach((w, i) => {
+            const side = i < 3 ? -1 : 1;
+            const d = i * R.f(0.015, 0.035);
+            const lift = R.f(10, 25);
+            const dur = R.f(0.18, 0.26);
+
             tl.to(w, {
-              x: side * splitDist + Util.rand(-8, 8),
-              y: Util.rand(-12, 12),
-              rotation: side * Util.rand(2, 8),
-              duration: Util.rand(0.12, 0.18),
+              x: side * dist + R.f(-12, 12),
+              y: -lift + R.f(-6, 6),
+              rotation: side * R.f(2, 8),
+              duration: dur,
               ease: 'power2.out',
-            }, label);
+            }, `${p}split+=${d}`);
+
+            tl.add(Phys.shadow(shs[i], lift, dur), `${p}split+=${d}`);
           });
 
-          // Interleave merge with staggered timing
-          const mergeLabel = `m${r}`;
-          const order = [...Array(count).keys()].sort(() => Math.random() - 0.5);
-          order.forEach((idx, seq) => {
-            tl.to(wrappers[idx], {
-              x: Util.rand(-3, 3),
-              y: Util.rand(-2, 2),
-              rotation: Util.rand(-2, 2),
-              duration: Util.rand(0.06, 0.1),
-              ease: 'power2.in',
-            }, `${mergeLabel}+=${seq * Util.rand(0.02, 0.05)}`);
+          // Merge: random order, individual timing per card
+          const order = R.shuffleArr([...Array(N).keys()]);
+          let mt = 0;
+
+          order.forEach((idx) => {
+            const gap = R.f(0.025, 0.065);
+            mt += gap;
+            const lx = R.f(-4, 4);
+            const ly = R.f(-2, 3);
+            const lr = R.f(-2, 2);
+            const dd = R.f(0.06, 0.11);
+
+            tl.to(ws[idx], {
+              x: lx, y: ly, rotation: lr,
+              duration: dd, ease: 'power2.in',
+            }, `${p}merge+=${mt}`);
+
+            // Landing impact
+            tl.add(Phys.squash(Ren.c(idx), R.f(0.6, 1.3), R.f(0.08, 0.12)), `${p}merge+=${mt + dd * 0.85}`);
+            tl.add(Phys.shadow(shs[idx], 0, 0.07), `${p}merge+=${mt + dd * 0.8}`);
+            tl.set(ws[idx], { zIndex: 10 + order.indexOf(idx) }, `${p}merge+=${mt}`);
           });
 
-        } else if (style === 'overhand') {
-          // Lift subsets up then drop in random order
-          const groupSize = Util.randInt(2, 3);
-          for (let g = 0; g < count; g += groupSize) {
-            const subset = wrappers.slice(g, g + groupSize);
-            const delay = (g / groupSize) * 0.1;
-            tl.to(subset, {
-              y: Util.rand(-50, -30),
-              x: Util.rand(-15, 15),
-              rotation: Util.rand(-5, 5),
-              duration: 0.12,
-              ease: 'power2.out',
-            }, `${label}+=${delay}`);
-            tl.to(subset, {
-              y: Util.rand(-4, 4),
-              x: Util.rand(-4, 4),
-              rotation: Util.rand(-2, 2),
-              duration: 0.14,
-              ease: 'power2.in',
-            }, `${label}+=${delay + 0.12}`);
-          }
+        } else if (round === 1) {
+          /* ── OVERHAND ── */
+          const groups = [[0, 1], [2], [3, 4]];
+          R.shuffleArr(groups);
+          let t = 0;
+
+          groups.forEach((group) => {
+            const liftH = R.f(55, 85);
+            const liftDur = R.f(0.13, 0.2);
+            const holdPause = R.f(0.03, 0.08);
+            const dropDur = R.f(0.1, 0.16);
+
+            // Lift group with individual variation
+            group.forEach((idx, gi) => {
+              const stg = gi * R.f(0.01, 0.03);
+              tl.to(ws[idx], {
+                y: -liftH + R.f(-10, 10),
+                x: R.f(-25, 25),
+                rotation: R.f(-8, 8),
+                duration: liftDur + R.f(-0.02, 0.02),
+                ease: 'power2.out',
+              }, `${p}oh+=${t + stg}`);
+              tl.add(Phys.shadow(shs[idx], liftH, liftDur), `${p}oh+=${t + stg}`);
+            });
+
+            t += liftDur + holdPause;
+
+            // Drop with gravity
+            group.forEach((idx, gi) => {
+              const stg = gi * R.f(0.01, 0.025);
+              tl.to(ws[idx], {
+                y: R.f(-2, 2), x: R.f(-4, 4),
+                rotation: R.f(-1.5, 1.5),
+                duration: dropDur, ease: 'power3.in',
+              }, `${p}oh+=${t + stg}`);
+
+              tl.add(Phys.squash(Ren.c(idx), R.f(0.8, 1.5), 0.1), `${p}oh+=${t + stg + dropDur * 0.85}`);
+              tl.add(Phys.shadow(shs[idx], 0, 0.06), `${p}oh+=${t + stg + dropDur * 0.8}`);
+            });
+
+            t += dropDur + R.f(0.03, 0.08);
+          });
 
         } else {
-          // Cut: top half slides over bottom
-          const cut = Util.randInt(2, 3);
-          const top = wrappers.slice(cut);
-          const bottom = wrappers.slice(0, cut);
-          tl.to(top, {
-            x: Util.rand(40, 70),
-            y: -10,
-            duration: 0.14,
-            ease: 'power1.out',
-          }, label);
-          tl.to(top, {
-            x: 0, y: 0, rotation: 0,
-            duration: 0.16,
-            ease: 'power2.inOut',
-          }, `${label}+=0.14`);
-          tl.to(bottom, {
-            y: Util.rand(-3, 3),
-            duration: 0.1,
-          }, `${label}+=0.14`);
-          tl.to(bottom, {
-            y: 0, rotation: 0,
-            duration: 0.12,
-            ease: 'power1.inOut',
-          }, `${label}+=0.24`);
+          /* ── CUT ── */
+          const cutAt = R.i(2, 3);
+          const top = ws.slice(cutAt);
+          const topShs = shs.slice(cutAt);
+          const bot = ws.slice(0, cutAt);
+          const sx = R.f(90, 140) * R.sign();
+          const liftY = R.f(25, 40);
+          const cutDur = R.f(0.15, 0.22);
+
+          // Lift top portion
+          top.forEach((w, gi) => {
+            const stg = gi * 0.015;
+            tl.to(w, {
+              x: sx + R.f(-6, 6), y: -liftY + R.f(-4, 4),
+              rotation: R.f(-3, 3),
+              duration: cutDur, ease: 'power2.out',
+            }, `${p}cut+=${stg}`);
+            tl.add(Phys.shadow(topShs[gi], liftY, cutDur), `${p}cut+=${stg}`);
+          });
+
+          // Drop over
+          top.forEach((w, gi) => {
+            const dropDur = R.f(0.12, 0.18);
+            tl.to(w, {
+              x: R.f(-3, 3), y: R.f(-1.5, 1.5),
+              rotation: R.f(-1, 1),
+              duration: dropDur, ease: 'power3.in',
+            }, `${p}cut+=${cutDur + gi * 0.02}`);
+
+            tl.add(Phys.squash(Ren.c(cutAt + gi), R.f(0.5, 1), 0.09), `${p}cut+=${cutDur + gi * 0.02 + 0.1}`);
+            tl.add(Phys.shadow(topShs[gi], 0, 0.06), `${p}cut+=${cutDur + gi * 0.02 + 0.1}`);
+          });
+
+          // Bottom shifts slightly
+          bot.forEach((w) => {
+            tl.to(w, {
+              x: R.f(-2, 2), y: R.f(-1, 1), rotation: R.f(-0.5, 0.5),
+              duration: 0.1, ease: 'power1.inOut',
+            }, `${p}cut+=${cutDur + 0.05}`);
+          });
         }
 
-        // Clean stack between rounds
-        tl.to(wrappers, {
-          x: 0, y: 0, rotation: 0,
-          duration: 0.1,
-          stagger: { each: 0.015, from: 'random' },
-          ease: 'power1.inOut',
-        }, `clean${r}`);
+        // Settle with imperfections (never perfectly clean)
+        ws.forEach((w, i) => {
+          tl.to(w, {
+            x: rest[i].x, y: rest[i].y, rotation: rest[i].r,
+            duration: R.f(0.1, 0.16), ease: 'power2.inOut',
+          }, `${p}settle+=${R.f(0, 0.04)}`);
+        });
       }
 
-      // Final settle - slight bounce
-      tl.to(wrappers, {
-        y: -6,
-        duration: 0.08,
-        ease: 'power2.out',
-      }, 'settle')
-      .to(wrappers, {
-        y: 0,
-        duration: 0.15,
-        ease: 'bounce.out',
-      }, 'settle+=0.08');
+      // Final weight settle
+      tl.to(ws, { y: (i) => rest[i].y + 1.2, duration: 0.06, ease: 'power1.in' }, 'end')
+        .to(ws, { y: (i) => rest[i].y, duration: 0.14, ease: 'power1.out' }, 'end+=0.06');
     }
 
-    /* Deal: arc motion with natural timing */
-    function deal(wrappers, positions, onComplete) {
-      const tl = gsap.timeline({ onComplete });
 
-      wrappers.forEach((w, i) => {
-        const targetX = positions[i];
-        const arcY = Util.rand(-60, -40);
-        const delay = i * Util.rand(0.1, 0.16);
-        const rotPeak = Util.rand(-8, 8);
+    /* ════ DEAL ════ */
+    function deal(onDone) {
+      const ws = Ren.ws();
+      const shs = Ren.shs();
+      const slots = State.d.slots;
+      const tl = gsap.timeline({ onComplete: onDone });
 
-        // Lift with slight arc
+      ws.forEach((w, i) => {
+        const tx = slots[i];
+        const peakY = R.f(-50, -35);
+        const arcDur = R.f(0.3, 0.4);
+        const delay = i * R.f(0.12, 0.19);
+        const rotFlight = R.f(-10, 10);
+
+        // Lift arc
         tl.to(w, {
-          x: targetX * 0.4,
-          y: arcY,
-          rotation: rotPeak,
-          scale: 1.03,
-          zIndex: 10 + i,
-          duration: 0.18,
-          ease: 'power2.out',
+          x: tx * 0.35, y: peakY, rotation: rotFlight,
+          zIndex: 10 + i, duration: arcDur * 0.42, ease: 'power2.out',
         }, delay);
 
-        // Land with bounce
+        tl.add(Phys.shadow(shs[i], Math.abs(peakY), arcDur * 0.4), delay);
+
+        // Gravity drop
         tl.to(w, {
-          x: targetX,
-          y: 0,
-          rotation: Util.rand(-1.5, 1.5),
-          scale: 1,
-          duration: 0.28,
-          ease: 'back.out(1.4)',
-        }, delay + 0.18);
-      });
-    }
+          x: tx + R.f(-1, 1), y: R.f(-0.5, 0.5),
+          rotation: R.f(-1.2, 1.2),
+          duration: arcDur * 0.58, ease: 'power3.in',
+        }, delay + arcDur * 0.42);
 
-    /* Collect: sweep back to center */
-    function collect(wrappers, onComplete) {
-      const tl = gsap.timeline({ onComplete });
+        // Landing
+        tl.add(Phys.shadow(shs[i], 0, 0.07), delay + arcDur * 0.9);
+        tl.add(Phys.squash(Ren.c(i), R.f(0.9, 1.4), R.f(0.1, 0.14)), delay + arcDur * 0.92);
 
-      // Reverse order for natural feel
-      const reversed = [...wrappers].reverse();
-      reversed.forEach((w, i) => {
-        const delay = i * 0.07;
-
+        // Weight settle
         tl.to(w, {
-          y: -25,
-          rotation: Util.rand(-4, 4),
-          duration: 0.1,
-          ease: 'power2.out',
-        }, delay);
-
-        tl.to(w, {
-          x: 0,
-          y: 0,
-          rotation: 0,
-          duration: 0.22,
-          ease: 'power3.inOut',
-        }, delay + 0.1);
+          y: 0, rotation: R.f(-0.4, 0.4),
+          duration: R.f(0.08, 0.12), ease: 'power1.out',
+        }, delay + arcDur + 0.06);
       });
     }
 
-    /* Flip: smooth 3D with scale accent */
-    function flip(cardEl, toFlipped, onComplete) {
-      const tl = gsap.timeline({ onComplete });
 
-      tl.to(cardEl, {
-        rotateY: toFlipped ? 90 : 90,
-        scale: 1.06,
-        duration: 0.2,
-        ease: 'power2.in',
-      })
-      .set(cardEl, {
-        rotateY: toFlipped ? 90 : 90,
-      })
-      .to(cardEl, {
-        rotateY: toFlipped ? 180 : 0,
-        scale: 1,
-        duration: 0.25,
-        ease: 'power2.out',
+    /* ════ COLLECT ════ */
+    function collect(onDone) {
+      const ws = Ren.ws();
+      const shs = Ren.shs();
+      const tl = gsap.timeline({ onComplete: onDone });
+
+      const order = [4, 0, 3, 1, 2]; // outer first
+      let t = 0;
+
+      order.forEach((idx) => {
+        const gap = R.f(0.06, 0.1);
+        const liftDur = R.f(0.1, 0.15);
+        const travelDur = R.f(0.16, 0.22);
+        const liftH = R.f(25, 40);
+
+        tl.to(ws[idx], {
+          y: -liftH, rotation: R.f(-4, 4),
+          duration: liftDur, ease: 'power2.out',
+        }, t);
+        tl.add(Phys.shadow(shs[idx], liftH, liftDur), t);
+
+        tl.to(ws[idx], {
+          x: R.f(-3, 3) + idx * 0.8,
+          y: R.f(-2, 2) - idx * 1.5,
+          rotation: R.f(-1.5, 1.5),
+          duration: travelDur, ease: 'power3.in',
+        }, t + liftDur);
+
+        tl.add(Phys.shadow(shs[idx], 0, 0.06), t + liftDur + travelDur * 0.85);
+        tl.add(Phys.squash(Ren.c(idx), R.f(0.5, 0.9), 0.09), t + liftDur + travelDur * 0.9);
+
+        t += gap;
       });
+
+      tl.to(ws, {
+        x: (idx) => R.f(-3, 3) + idx * 0.8,
+        y: (idx) => R.f(-2, 2) - idx * 1.5,
+        rotation: () => R.f(-1.5, 1.5),
+        duration: 0.1, ease: 'power1.out',
+      }, '+=0.04');
     }
 
-    /* Hover in/out */
-    function hoverIn(wrapper) {
-      gsap.to(wrapper, {
-        y: -10,
-        scale: 1.06,
-        duration: 0.2,
-        ease: 'power2.out',
-        overwrite: 'auto',
-      });
-      gsap.to(wrapper.querySelector('.card'), {
-        boxShadow: '0 16px 40px rgba(0,0,0,0.55)',
-        duration: 0.2,
-      });
-    }
 
-    function hoverOut(wrapper) {
-      gsap.to(wrapper, {
-        y: 0,
-        scale: 1,
-        duration: 0.25,
-        ease: 'power2.out',
-        overwrite: 'auto',
-      });
-      gsap.to(wrapper.querySelector('.card'), {
-        boxShadow: '0 2px 8px rgba(0,0,0,0.5)',
-        duration: 0.25,
-      });
-    }
-
-    /* Inertia throw + snap back */
-    function throwAndSnap(wrapper, velocityX, velocityY, snapX, snapY) {
-      const throwDist = 0.15; // multiplier for momentum distance
-
+    /* ════ FLIP ════ */
+    function flip(i, toFlipped) {
+      const card = Ren.c(i);
+      const w = Ren.w(i);
+      const sh = Ren.sh(i);
       const tl = gsap.timeline();
 
-      // Throw phase: apply momentum
-      const throwX = parseFloat(gsap.getProperty(wrapper, 'x')) + velocityX * throwDist;
-      const throwY = parseFloat(gsap.getProperty(wrapper, 'y')) + velocityY * throwDist;
-      const throwRot = Util.clamp(velocityX * 0.02, -15, 15);
+      // Lift while flipping
+      tl.to(w, { y: -14, duration: 0.16, ease: 'power2.out' }, 0);
+      tl.add(Phys.shadow(sh, 14, 0.16), 0);
 
-      tl.to(wrapper, {
-        x: throwX,
-        y: throwY,
-        rotation: throwRot,
-        duration: 0.3,
-        ease: 'power2.out',
+      // First half: to edge
+      tl.to(card, {
+        rotateY: 90, scaleX: 1.04,
+        duration: 0.2, ease: 'power2.in',
+      }, 0.02);
+
+      // Second half: reveal
+      tl.to(card, {
+        rotateY: toFlipped ? 180 : 0, scaleX: 1,
+        duration: 0.24, ease: 'power2.out',
+      }, 0.22);
+
+      // Set down with gravity
+      tl.to(w, { y: 0, duration: 0.13, ease: 'power3.in' }, 0.36);
+      tl.add(Phys.shadow(sh, 0, 0.06), 0.42);
+      tl.add(Phys.squash(card, 0.6, 0.09), 0.44);
+    }
+
+
+    /* ════ HOVER ════ */
+    function hoverIn(i) {
+      gsap.to(Ren.w(i), { y: -9, scale: 1.05, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
+      Phys.shadow(Ren.sh(i), 9, 0.2);
+    }
+
+    function hoverOut(i) {
+      gsap.to(Ren.w(i), { y: 0, scale: 1, duration: 0.25, ease: 'power2.out', overwrite: 'auto' });
+      Phys.shadow(Ren.sh(i), 0, 0.25);
+    }
+
+
+    /* ════ THROW + SNAP ════ */
+    function throwSnap(i, vx, vy) {
+      const w = Ren.w(i);
+      const sh = Ren.sh(i);
+      const snapX = State.d.slots[i];
+      const tl = gsap.timeline();
+
+      const curX = parseFloat(gsap.getProperty(w, 'x')) || 0;
+      const curY = parseFloat(gsap.getProperty(w, 'y')) || 0;
+      const mult = 0.18;
+
+      // Momentum
+      tl.to(w, {
+        x: curX + vx * mult, y: curY + vy * mult,
+        rotation: R.clamp(vx * 0.025, -18, 18),
+        duration: 0.25, ease: 'power2.out',
+      });
+      tl.add(Phys.shadow(sh, 15, 0.2), 0);
+
+      // Arc back toward slot
+      tl.to(w, {
+        x: snapX, y: -16, rotation: R.clamp(vx * 0.008, -5, 5),
+        duration: 0.24, ease: 'power2.inOut',
       });
 
-      // Snap back phase
-      tl.to(wrapper, {
-        x: snapX,
-        y: 0,
-        rotation: 0,
-        duration: 0.4,
-        ease: 'elastic.out(0.8, 0.5)',
+      // Gravity drop
+      tl.to(w, {
+        y: 0, rotation: R.f(-0.8, 0.8),
+        duration: 0.14, ease: 'power3.in',
+      });
+
+      tl.add(Phys.shadow(sh, 0, 0.06), '-=0.06');
+      tl.add(Phys.squash(Ren.c(i), 0.7, 0.1), '-=0.04');
+    }
+
+
+    /* ════ RESET ════ */
+    function resetAll(onDone) {
+      const tl = gsap.timeline({ onComplete: onDone });
+
+      Ren.cs().forEach(c => {
+        tl.to(c, { rotateY: 0, scaleX: 1, scaleY: 1, duration: 0.15, overwrite: true }, 0);
+      });
+      Ren.ws().forEach((w, i) => {
+        tl.to(w, { x: i * 0.8, y: -i * 1.5, rotation: 0, scale: 1, duration: 0.3, ease: 'power2.inOut' }, i * 0.03);
+      });
+      Ren.shs().forEach(sh => {
+        tl.to(sh, { opacity: 0.35, scaleX: 1, scaleY: 1, duration: 0.2 }, 0);
       });
     }
 
-    /* Reset all to center */
-    function resetAll(wrappers, cards, onComplete) {
-      const tl = gsap.timeline({ onComplete });
-
-      cards.forEach(c => {
-        tl.to(c, { rotateY: 0, duration: 0.15, overwrite: true }, 0);
-      });
-
-      tl.to(wrappers, {
-        x: 0, y: 0,
-        rotation: 0,
-        scale: 1,
-        duration: 0.35,
-        stagger: { each: 0.03, from: 'end' },
-        ease: 'power2.inOut',
-      }, 0);
-    }
-
-    return { shuffle, deal, collect, flip, hoverIn, hoverOut, throwAndSnap, resetAll };
+    return { shuffle, deal, collect, flip, hoverIn, hoverOut, throwSnap, resetAll };
   })();
 
 
   /* ── Interactions ── */
-  const Interactions = (() => {
-    let dragTarget = null;
-    let dragStartX = 0;
-    let dragStartY = 0;
-    let dragOffsetX = 0;
-    let dragOffsetY = 0;
-    let prevX = 0;
-    let prevY = 0;
-    let velocityX = 0;
-    let velocityY = 0;
-    let lastTime = 0;
-    let isDragging = false;
+  const Interact = (() => {
+    let tgt = null;
+    let startX, startY, offX, offY;
+    let prevX, prevY, vx, vy, lastT;
+    let dragging = false;
 
     function init() {
-      const wrappers = CardRenderer.wrappers();
-      const state = CardState.get();
+      const ws = Ren.ws();
 
-      wrappers.forEach((w, i) => {
-        // Hover
+      ws.forEach((w, i) => {
         w.addEventListener('mouseenter', () => {
-          if (CardState.isLocked() || isDragging) return;
-          Animations.hoverIn(w);
+          if (State.isLocked() || dragging) return;
+          Anim.hoverIn(i);
         });
 
         w.addEventListener('mouseleave', () => {
-          if (CardState.isLocked() || isDragging) return;
-          Animations.hoverOut(w);
+          if (State.isLocked() || dragging) return;
+          Anim.hoverOut(i);
         });
 
-        // Drag start
         w.addEventListener('pointerdown', (e) => {
-          if (CardState.isLocked() || !state.dealt) return;
+          if (State.isLocked() || !State.d.dealt) return;
           e.preventDefault();
 
-          isDragging = false;
-          dragTarget = w;
-          dragStartX = e.clientX;
-          dragStartY = e.clientY;
-          dragOffsetX = parseFloat(gsap.getProperty(w, 'x')) || 0;
-          dragOffsetY = parseFloat(gsap.getProperty(w, 'y')) || 0;
+          dragging = false;
+          tgt = w;
+          startX = e.clientX;
+          startY = e.clientY;
+          offX = parseFloat(gsap.getProperty(w, 'x')) || 0;
+          offY = parseFloat(gsap.getProperty(w, 'y')) || 0;
           prevX = e.clientX;
           prevY = e.clientY;
-          velocityX = 0;
-          velocityY = 0;
-          lastTime = Date.now();
+          vx = 0; vy = 0;
+          lastT = Date.now();
 
-          // Bring to front
-          wrappers.forEach(wr => { wr.style.zIndex = 1; });
+          ws.forEach(wr => { wr.style.zIndex = parseInt(wr.style.zIndex) || 1; });
           w.style.zIndex = 20;
 
-          gsap.to(w, { scale: 1.08, duration: 0.15, ease: 'power2.out' });
+          gsap.to(w, { scale: 1.07, y: offY - 6, duration: 0.12, ease: 'power2.out' });
+          Phys.shadow(Ren.sh(i), 12, 0.12);
 
           w.setPointerCapture(e.pointerId);
         });
 
-        // Drag move
         w.addEventListener('pointermove', (e) => {
-          if (!dragTarget || dragTarget !== w) return;
+          if (!tgt || tgt !== w) return;
 
-          const dx = e.clientX - dragStartX;
-          const dy = e.clientY - dragStartY;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
 
-          // Threshold to distinguish drag from click
-          if (!isDragging && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
-            isDragging = true;
-          }
+          if (!dragging && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) dragging = true;
+          if (!dragging) return;
 
-          if (!isDragging) return;
-
-          // Track velocity
           const now = Date.now();
-          const dt = Math.max(now - lastTime, 1);
-          velocityX = (e.clientX - prevX) / dt * 16; // normalize to ~60fps
-          velocityY = (e.clientY - prevY) / dt * 16;
+          const dt = Math.max(now - lastT, 1);
+          const rawVx = (e.clientX - prevX) / dt * 16;
+          const rawVy = (e.clientY - prevY) / dt * 16;
+          vx = vx * 0.6 + rawVx * 0.4;
+          vy = vy * 0.6 + rawVy * 0.4;
           prevX = e.clientX;
           prevY = e.clientY;
-          lastTime = now;
+          lastT = now;
 
-          const newX = dragOffsetX + dx;
-          const newY = dragOffsetY + dy;
-          const rot = Util.clamp(velocityX * 0.5, -12, 12);
-
-          gsap.set(w, { x: newX, y: newY, rotation: rot });
+          gsap.set(w, {
+            x: offX + dx, y: offY + dy - 6,
+            rotation: R.clamp(vx * 0.6, -14, 14),
+          });
         });
 
-        // Drag end
-        w.addEventListener('pointerup', (e) => {
-          if (!dragTarget || dragTarget !== w) return;
+        w.addEventListener('pointerup', () => {
+          if (!tgt || tgt !== w) return;
+          const wasDrag = dragging;
 
-          const wasDragging = isDragging;
-          const snapX = state.dealPositions[i];
-
-          gsap.to(w, { scale: 1, duration: 0.2 });
-
-          if (wasDragging) {
-            // Throw with inertia then snap back
-            const speed = Math.sqrt(velocityX * velocityX + velocityY * velocityY);
-            if (speed > 2) {
-              Animations.throwAndSnap(w, velocityX, velocityY, snapX, 0);
+          if (wasDrag) {
+            const speed = Math.sqrt(vx * vx + vy * vy);
+            if (speed > 3) {
+              Anim.throwSnap(i, vx, vy);
             } else {
-              // Gentle snap back
-              gsap.to(w, {
-                x: snapX,
-                y: 0,
-                rotation: 0,
-                duration: 0.35,
-                ease: 'power2.out',
-              });
+              const snapX = State.d.slots[i];
+              gsap.to(w, { x: snapX, y: 0, rotation: R.f(-0.5, 0.5), scale: 1, duration: 0.3, ease: 'power2.out' });
+              Phys.shadow(Ren.sh(i), 0, 0.2);
             }
           } else {
-            // It was a click, not a drag: flip the card
-            if (!CardState.isLocked()) {
-              const card = CardRenderer.card(i);
-              const isFlipped = state.flipped[i];
-              Animations.flip(card, !isFlipped);
-              state.flipped[i] = !isFlipped;
+            // Click = flip
+            gsap.to(w, { scale: 1, duration: 0.15 });
+            if (!State.isLocked()) {
+              const flipped = State.d.flipped[i];
+              Anim.flip(i, !flipped);
+              State.d.flipped[i] = !flipped;
             }
           }
 
-          dragTarget = null;
-          isDragging = false;
+          tgt = null;
+          dragging = false;
         });
 
-        // Touch support: prevent scroll
-        w.addEventListener('touchstart', (e) => { e.preventDefault(); }, { passive: false });
+        w.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
       });
     }
 
@@ -684,82 +752,62 @@
   })();
 
 
-  /* ── Actions (public API) ── */
+  /* ── Actions ── */
   const Actions = (() => {
-    const state = CardState.get();
+    const s = State.d;
 
     function shuffle() {
-      if (CardState.isLocked()) return;
-      CardState.lock();
+      if (State.isLocked()) return;
+      State.lock();
 
-      const wrappers = CardRenderer.wrappers();
-
-      // If dealt, collect first then shuffle
-      if (state.dealt) {
-        Animations.collect(wrappers, () => {
-          state.dealt = false;
-          state.flipped.fill(false);
-          doShuffle();
+      if (s.dealt) {
+        Ren.cs().forEach((c, i) => {
+          if (s.flipped[i]) gsap.to(c, { rotateY: 0, duration: 0.15 });
         });
-        // Also unflip
-        CardRenderer.cards().forEach(c => {
-          gsap.to(c, { rotateY: 0, duration: 0.2, overwrite: true });
+        s.flipped.fill(false);
+
+        Anim.collect(() => {
+          s.dealt = false;
+          Anim.shuffle(() => State.unlock());
         });
       } else {
-        doShuffle();
-      }
-
-      function doShuffle() {
-        Animations.shuffle(wrappers, () => { CardState.unlock(); });
+        Anim.shuffle(() => State.unlock());
       }
     }
 
     function deal() {
-      if (CardState.isLocked() || state.dealt) return;
-      CardState.lock();
+      if (State.isLocked() || s.dealt) return;
+      State.lock();
 
-      // Unflip first
-      CardRenderer.cards().forEach((c, i) => {
-        if (state.flipped[i]) {
-          gsap.to(c, { rotateY: 0, duration: 0.15 });
-          state.flipped[i] = false;
-        }
+      Ren.cs().forEach((c, i) => {
+        if (s.flipped[i]) gsap.to(c, { rotateY: 0, duration: 0.12 });
       });
+      s.flipped.fill(false);
 
-      Animations.deal(CardRenderer.wrappers(), state.dealPositions, () => {
-        state.dealt = true;
-        CardState.unlock();
-      });
+      Anim.deal(() => { s.dealt = true; State.unlock(); });
     }
 
     function collect() {
-      if (CardState.isLocked() || !state.dealt) return;
-      CardState.lock();
+      if (State.isLocked() || !s.dealt) return;
+      State.lock();
 
-      // Unflip
-      CardRenderer.cards().forEach((c, i) => {
-        if (state.flipped[i]) {
-          gsap.to(c, { rotateY: 0, duration: 0.2, overwrite: true });
-          state.flipped[i] = false;
-        }
+      Ren.cs().forEach((c, i) => {
+        if (s.flipped[i]) gsap.to(c, { rotateY: 0, duration: 0.2 });
       });
+      s.flipped.fill(false);
 
-      Animations.collect(CardRenderer.wrappers(), () => {
-        state.dealt = false;
-        CardState.unlock();
-      });
+      Anim.collect(() => { s.dealt = false; State.unlock(); });
     }
 
     function reset() {
-      if (CardState.isLocked()) return;
-      CardState.lock();
+      if (State.isLocked()) return;
+      State.lock();
+      s.flipped.fill(false);
 
-      state.flipped.fill(false);
-
-      Animations.resetAll(CardRenderer.wrappers(), CardRenderer.cards(), () => {
-        state.dealt = false;
-        CardState.unlock();
-        CardRenderer.wrappers().forEach((w, i) => { w.style.zIndex = i + 1; });
+      Anim.resetAll(() => {
+        s.dealt = false;
+        State.unlock();
+        Ren.ws().forEach((w, i) => { w.style.zIndex = i + 1; });
       });
     }
 
@@ -768,8 +816,9 @@
 
 
   /* ── Init ── */
-  CardRenderer.create(document.getElementById('table'));
-  Interactions.init();
+  Ren.create(document.getElementById('table'));
+  Interact.init();
+
   </script>
 </body>
 </html>
